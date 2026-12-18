@@ -4599,7 +4599,7 @@ index e8d9ee4..a5131e6 100644
      return;
    }
 diff --git a/app/package.json b/app/package.json
-index 02407ef..6009487 100644
+index 02407ef..27797a7 100644
 --- a/app/package.json
 +++ b/app/package.json
 @@ -1,8 +1,8 @@
@@ -4609,7 +4609,7 @@ index 02407ef..6009487 100644
 -  "version": "1.5.1",
 -  "description": "Offline desktop version of the open-aim trainer",
 +  "productName": "Aim Master",
-+  "version": "1.5.4",
++  "version": "1.5.5",
 +  "description": "Aim Master",
    "main": "main.js",
    "private": true,
@@ -4880,6 +4880,1048 @@ index 298a519..8f5ccd1 100644
   if(process.env.AIM_WORKER_PROBE==='1'){
    win.webContents.on('console-message',event=>console.log('PAGE',event.level,event.message));
    let busy=false,last=0;const command=path.join(root,'previews/worker-test/probe-command.js'),response=path.join(root,'previews/worker-test/probe-response.json');
+diff --git a/scenarios/am-crown-flick.json b/scenarios/am-crown-flick.json
+new file mode 100644
+index 0000000..32275b3
+--- /dev/null
++++ b/scenarios/am-crown-flick.json
+@@ -0,0 +1,249 @@
++{
++  "item": {
++    "name": "AM Crown Flick",
++    "description": "Aim Master Original. Three red targets on the wall 10 m away; each one you hit comes back somewhere else. 60 s of flicks: speed and accuracy both count.",
++    "shareCode": "f2ef6f05466a6cce",
++    "sceneKey": "set-f2ef6f05466a6cce",
++    "mapId": null,
++    "type": "basic",
++    "sort": 1,
++    "status": 1,
++    "featured": false,
++    "playCount": 0,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00"
++  },
++  "scene": {
++    "name": "AM Crown Flick",
++    "description": "Aim Master Original. Three red targets on the wall 10 m away; each one you hit comes back somewhere else. 60 s of flicks: speed and accuracy both count.",
++    "shareCode": "f2ef6f05466a6cce",
++    "sceneKey": "set-f2ef6f05466a6cce",
++    "authorNickname": "Aim Master",
++    "authorUid": "local",
++    "blockCount": 7,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00",
++    "schemaVersion": 2,
++    "doc": {
++      "schemaVersion": 2,
++      "meta": {
++        "id": "set-f2ef6f05466a6cce",
++        "name": "AM Crown Flick",
++        "seed": 15921007,
++        "createdAt": 0
++      },
++      "environment": {
++        "skyColor": "#10161f",
++        "fogNear": 30,
++        "fogFar": 90,
++        "ambientIntensity": 1.6,
++        "keyLightIntensity": 1.2,
++        "lightingVersion": 2,
++        "fogEnabled": false,
++        "studioArenaSize": 24
++      },
++      "blocks": [
++        {
++          "id": "floor",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": -0.25,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.5,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#1b2430",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "back",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": -10.5
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "band",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 0.35,
++            "z": -10.25
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.7,
++            "z": 0.2
++          },
++          "collidable": true,
++          "color": "#ff4655"
++        },
++        {
++          "id": "left",
++          "shape": "box",
++          "position": {
++            "x": -12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "right",
++          "shape": "box",
++          "position": {
++            "x": 12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "rear",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": 4.2
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f"
++        },
++        {
++          "id": "ceiling",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 9,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.3,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f"
++        }
++      ],
++      "playerSpawn": {
++        "position": {
++          "x": 0,
++          "y": 0,
++          "z": 0
++        },
++        "yaw": 0
++      },
++      "spawners": [
++        {
++          "id": "s",
++          "name": "Targets",
++          "kind": "area",
++          "actorTemplateId": "t",
++          "position": {
++            "x": 0,
++            "y": 3.2,
++            "z": -10
++          },
++          "size": {
++            "x": 9,
++            "y": 4,
++            "z": 0
++          },
++          "rotationY": 0,
++          "faceTarget": true,
++          "groundSnap": false,
++          "maxAlive": 3,
++          "spawnDelay": [
++            0,
++            0
++          ]
++        }
++      ],
++      "actors": [
++        {
++          "id": "t",
++          "name": "Target",
++          "body": {
++            "shape": "sphere",
++            "headSize": 0.3,
++            "radius": 0.3
++          },
++          "color": "#ff4655",
++          "behaviors": [
++            {
++              "kind": "respawn",
++              "delay": [
++                0,
++                0
++              ],
++              "mode": "reSpawner"
++            }
++          ],
++          "health": 1,
++          "studioTargetContrast": true
++        }
++      ],
++      "rules": {
++        "duration": 60,
++        "scoring": "clicking",
++        "weapon": "vandal",
++        "playerMovable": false,
++        "fireMode": "hold"
++      }
++    }
++  }
++}
+diff --git a/scenarios/am-crown-switch.json b/scenarios/am-crown-switch.json
+new file mode 100644
+index 0000000..8e22fe4
+--- /dev/null
++++ b/scenarios/am-crown-switch.json
+@@ -0,0 +1,249 @@
++{
++  "item": {
++    "name": "AM Crown Switch",
++    "description": "Aim Master Original. Five targets spread wide across the wall. Clear them fast and switch between far-apart targets without overshooting.",
++    "shareCode": "befc525a89239954",
++    "sceneKey": "set-befc525a89239954",
++    "mapId": null,
++    "type": "basic",
++    "sort": 3,
++    "status": 1,
++    "featured": false,
++    "playCount": 0,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00"
++  },
++  "scene": {
++    "name": "AM Crown Switch",
++    "description": "Aim Master Original. Five targets spread wide across the wall. Clear them fast and switch between far-apart targets without overshooting.",
++    "shareCode": "befc525a89239954",
++    "sceneKey": "set-befc525a89239954",
++    "authorNickname": "Aim Master",
++    "authorUid": "local",
++    "blockCount": 7,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00",
++    "schemaVersion": 2,
++    "doc": {
++      "schemaVersion": 2,
++      "meta": {
++        "id": "set-befc525a89239954",
++        "name": "AM Crown Switch",
++        "seed": 12516434,
++        "createdAt": 0
++      },
++      "environment": {
++        "skyColor": "#10161f",
++        "fogNear": 30,
++        "fogFar": 90,
++        "ambientIntensity": 1.6,
++        "keyLightIntensity": 1.2,
++        "lightingVersion": 2,
++        "fogEnabled": false,
++        "studioArenaSize": 24
++      },
++      "blocks": [
++        {
++          "id": "floor",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": -0.25,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.5,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#1b2430",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "back",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": -10.5
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "band",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 0.35,
++            "z": -10.25
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.7,
++            "z": 0.2
++          },
++          "collidable": true,
++          "color": "#ff4655"
++        },
++        {
++          "id": "left",
++          "shape": "box",
++          "position": {
++            "x": -12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "right",
++          "shape": "box",
++          "position": {
++            "x": 12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "rear",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": 4.2
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f"
++        },
++        {
++          "id": "ceiling",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 9,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.3,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f"
++        }
++      ],
++      "playerSpawn": {
++        "position": {
++          "x": 0,
++          "y": 0,
++          "z": 0
++        },
++        "yaw": 0
++      },
++      "spawners": [
++        {
++          "id": "s",
++          "name": "Targets",
++          "kind": "area",
++          "actorTemplateId": "t",
++          "position": {
++            "x": 0,
++            "y": 3.2,
++            "z": -10
++          },
++          "size": {
++            "x": 18,
++            "y": 5,
++            "z": 0
++          },
++          "rotationY": 0,
++          "faceTarget": true,
++          "groundSnap": false,
++          "maxAlive": 5,
++          "spawnDelay": [
++            0,
++            0
++          ]
++        }
++      ],
++      "actors": [
++        {
++          "id": "t",
++          "name": "Target",
++          "body": {
++            "shape": "sphere",
++            "headSize": 0.28,
++            "radius": 0.28
++          },
++          "color": "#ff4655",
++          "behaviors": [
++            {
++              "kind": "respawn",
++              "delay": [
++                0,
++                0
++              ],
++              "mode": "reSpawner"
++            }
++          ],
++          "health": 1,
++          "studioTargetContrast": true
++        }
++      ],
++      "rules": {
++        "duration": 60,
++        "scoring": "clicking",
++        "weapon": "vandal",
++        "playerMovable": false,
++        "fireMode": "hold"
++      }
++    }
++  }
++}
+diff --git a/scenarios/am-micro-crown.json b/scenarios/am-micro-crown.json
+new file mode 100644
+index 0000000..5a87e7f
+--- /dev/null
++++ b/scenarios/am-micro-crown.json
+@@ -0,0 +1,249 @@
++{
++  "item": {
++    "name": "AM Micro Crown",
++    "description": "Aim Master Original. One tiny target at a time, 12 m away. Slow down and land the first shot: precision over speed.",
++    "shareCode": "ef8643de202d175e",
++    "sceneKey": "set-ef8643de202d175e",
++    "mapId": null,
++    "type": "basic",
++    "sort": 2,
++    "status": 1,
++    "featured": false,
++    "playCount": 0,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00"
++  },
++  "scene": {
++    "name": "AM Micro Crown",
++    "description": "Aim Master Original. One tiny target at a time, 12 m away. Slow down and land the first shot: precision over speed.",
++    "shareCode": "ef8643de202d175e",
++    "sceneKey": "set-ef8643de202d175e",
++    "authorNickname": "Aim Master",
++    "authorUid": "local",
++    "blockCount": 7,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00",
++    "schemaVersion": 2,
++    "doc": {
++      "schemaVersion": 2,
++      "meta": {
++        "id": "set-ef8643de202d175e",
++        "name": "AM Micro Crown",
++        "seed": 15697475,
++        "createdAt": 0
++      },
++      "environment": {
++        "skyColor": "#10161f",
++        "fogNear": 30,
++        "fogFar": 90,
++        "ambientIntensity": 1.6,
++        "keyLightIntensity": 1.2,
++        "lightingVersion": 2,
++        "fogEnabled": false,
++        "studioArenaSize": 24
++      },
++      "blocks": [
++        {
++          "id": "floor",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": -0.25,
++            "z": -6.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.5,
++            "z": 20
++          },
++          "collidable": true,
++          "color": "#1b2430",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "back",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": -12.5
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "band",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 0.35,
++            "z": -12.25
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.7,
++            "z": 0.2
++          },
++          "collidable": true,
++          "color": "#ff4655"
++        },
++        {
++          "id": "left",
++          "shape": "box",
++          "position": {
++            "x": -12.0,
++            "y": 4.5,
++            "z": -6.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 20
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "right",
++          "shape": "box",
++          "position": {
++            "x": 12.0,
++            "y": 4.5,
++            "z": -6.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 20
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "rear",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": 4.2
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f"
++        },
++        {
++          "id": "ceiling",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 9,
++            "z": -6.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.3,
++            "z": 20
++          },
++          "collidable": true,
++          "color": "#10161f"
++        }
++      ],
++      "playerSpawn": {
++        "position": {
++          "x": 0,
++          "y": 0,
++          "z": 0
++        },
++        "yaw": 0
++      },
++      "spawners": [
++        {
++          "id": "s",
++          "name": "Targets",
++          "kind": "area",
++          "actorTemplateId": "t",
++          "position": {
++            "x": 0,
++            "y": 2.8,
++            "z": -12
++          },
++          "size": {
++            "x": 6,
++            "y": 3,
++            "z": 0
++          },
++          "rotationY": 0,
++          "faceTarget": true,
++          "groundSnap": false,
++          "maxAlive": 1,
++          "spawnDelay": [
++            0,
++            0
++          ]
++        }
++      ],
++      "actors": [
++        {
++          "id": "t",
++          "name": "Target",
++          "body": {
++            "shape": "sphere",
++            "headSize": 0.12,
++            "radius": 0.12
++          },
++          "color": "#ff4655",
++          "behaviors": [
++            {
++              "kind": "respawn",
++              "delay": [
++                0,
++                0
++              ],
++              "mode": "reSpawner"
++            }
++          ],
++          "health": 1,
++          "studioTargetContrast": true
++        }
++      ],
++      "rules": {
++        "duration": 60,
++        "scoring": "clicking",
++        "weapon": "vandal",
++        "playerMovable": false,
++        "fireMode": "hold"
++      }
++    }
++  }
++}
+diff --git a/scenarios/am-orbit-track.json b/scenarios/am-orbit-track.json
+new file mode 100644
+index 0000000..06b7002
+--- /dev/null
++++ b/scenarios/am-orbit-track.json
+@@ -0,0 +1,271 @@
++{
++  "item": {
++    "name": "AM Orbit Track",
++    "description": "Aim Master Original. One target strafes left and right 9 m away, stops and turns. Hold left mouse with the crosshair on it: score is the time you stay on target.",
++    "shareCode": "1af5d608944f34e5",
++    "sceneKey": "set-1af5d608944f34e5",
++    "mapId": null,
++    "type": "basic",
++    "sort": 4,
++    "status": 1,
++    "featured": false,
++    "playCount": 0,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00"
++  },
++  "scene": {
++    "name": "AM Orbit Track",
++    "description": "Aim Master Original. One target strafes left and right 9 m away, stops and turns. Hold left mouse with the crosshair on it: score is the time you stay on target.",
++    "shareCode": "1af5d608944f34e5",
++    "sceneKey": "set-1af5d608944f34e5",
++    "authorNickname": "Aim Master",
++    "authorUid": "local",
++    "blockCount": 7,
++    "createTime": "2026-12-17 00:00:00",
++    "updateTime": "2026-12-17 00:00:00",
++    "schemaVersion": 2,
++    "doc": {
++      "schemaVersion": 2,
++      "meta": {
++        "id": "set-1af5d608944f34e5",
++        "name": "AM Orbit Track",
++        "seed": 1766870,
++        "createdAt": 0
++      },
++      "environment": {
++        "skyColor": "#10161f",
++        "fogNear": 30,
++        "fogFar": 90,
++        "ambientIntensity": 1.6,
++        "keyLightIntensity": 1.2,
++        "lightingVersion": 2,
++        "fogEnabled": false,
++        "studioArenaSize": 24
++      },
++      "blocks": [
++        {
++          "id": "floor",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": -0.25,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.5,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#1b2430",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "back",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": -10.5
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "band",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 0.35,
++            "z": -10.25
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.7,
++            "z": 0.2
++          },
++          "collidable": true,
++          "color": "#ff4655"
++        },
++        {
++          "id": "left",
++          "shape": "box",
++          "position": {
++            "x": -12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "right",
++          "shape": "box",
++          "position": {
++            "x": 12.0,
++            "y": 4.5,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 0.4,
++            "y": 9,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f",
++          "surface": "tile",
++          "surfaceStyle": "squares",
++          "surfaceScale": 2,
++          "surfaceSeam": "#2a3644"
++        },
++        {
++          "id": "rear",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 4.5,
++            "z": 4.2
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 9,
++            "z": 0.4
++          },
++          "collidable": true,
++          "color": "#10161f"
++        },
++        {
++          "id": "ceiling",
++          "shape": "box",
++          "position": {
++            "x": 0,
++            "y": 9,
++            "z": -5.0
++          },
++          "rotationY": 0,
++          "size": {
++            "x": 24,
++            "y": 0.3,
++            "z": 18
++          },
++          "collidable": true,
++          "color": "#10161f"
++        }
++      ],
++      "playerSpawn": {
++        "position": {
++          "x": 0,
++          "y": 0,
++          "z": 0
++        },
++        "yaw": 0
++      },
++      "spawners": [
++        {
++          "id": "s",
++          "name": "Targets",
++          "kind": "area",
++          "actorTemplateId": "t",
++          "position": {
++            "x": 0,
++            "y": 1.6,
++            "z": -9
++          },
++          "size": {
++            "x": 0,
++            "y": 0,
++            "z": 0
++          },
++          "rotationY": 0,
++          "faceTarget": true,
++          "groundSnap": false,
++          "maxAlive": 1,
++          "spawnDelay": [
++            0.05,
++            0.05
++          ]
++        }
++      ],
++      "actors": [
++        {
++          "id": "t",
++          "name": "Target",
++          "body": {
++            "shape": "sphere",
++            "headSize": 0.35,
++            "radius": 0.35
++          },
++          "color": "#ff4655",
++          "behaviors": [
++            {
++              "kind": "strafe",
++              "speed": [
++                4.5,
++                6.5
++              ],
++              "counterStrafe": true,
++              "dwell": [
++                0,
++                0
++              ],
++              "travel": [
++                6,
++                6
++              ],
++              "stopGo": {
++                "move": [
++                  0.8,
++                  1.8
++                ],
++                "stop": [
++                  0.25,
++                  0.6
++                ]
++              }
++            }
++          ],
++          "health": 1,
++          "studioTargetContrast": true
++        }
++      ],
++      "rules": {
++        "duration": 60,
++        "scoring": "tracking",
++        "weapon": "vandal",
++        "playerMovable": false,
++        "fireMode": "hold",
++        "targetsInvincible": true,
++        "trackingZones": true,
++        "trackNoFire": true,
++        "trackMs": true
++      }
++    }
++  }
++}
 diff --git a/scripts/build-update-pack.mjs b/scripts/build-update-pack.mjs
 index 7b24276..f664fe0 100644
 --- a/scripts/build-update-pack.mjs
@@ -5067,3 +6109,107 @@ index 0000000..55f755c
 +
 +if __name__ == "__main__":
 +    main(sys.argv[1])
+diff --git a/tools/make_originals.py b/tools/make_originals.py
+new file mode 100644
+index 0000000..f0dfa2e
+--- /dev/null
++++ b/tools/make_originals.py
+@@ -0,0 +1,98 @@
++"""Aim Master Originals: arena drills with Aim Master's own room and sphere targets (no maps, no agent models).
++
++    python3 tools/make_originals.py      # writes scenarios/am-*.json
++"""
++import hashlib, json, os
++
++INK, PANEL, LINE, RED, WHITE = "#10161f", "#1b2430", "#2a3644", "#ff4655", "#f5f8fa"
++STAMP = "2026-12-17 00:00:00"
++
++
++def code(name):
++    return hashlib.sha1(("aimlocal-set:" + name).encode()).hexdigest()[:16]
++
++
++def box(i, x, y, z, sx, sy, sz, color, **extra):
++    return {"id": i, "shape": "box", "position": {"x": x, "y": y, "z": z}, "rotationY": 0,
++            "size": {"x": sx, "y": sy, "z": sz}, "collidable": True, "color": color, **extra}
++
++
++def room(depth):
++    """A dark room in Aim Master colours: grid floor, back wall with a red band, side walls."""
++    w, h = 24, 9
++    z0 = -depth
++    tile = {"surface": "tile", "surfaceStyle": "squares", "surfaceScale": 2, "surfaceSeam": LINE}
++    return [
++        box("floor", 0, -0.25, z0 / 2, w, 0.5, depth + 8, PANEL, **tile),
++        box("back", 0, h / 2, z0 - 0.5, w, h, 0.4, INK, **tile),
++        box("band", 0, 0.35, z0 - 0.25, w, 0.7, 0.2, RED),
++        box("left", -w / 2, h / 2, z0 / 2, 0.4, h, depth + 8, INK, **tile),
++        box("right", w / 2, h / 2, z0 / 2, 0.4, h, depth + 8, INK, **tile),
++        box("rear", 0, h / 2, 4.2, w, h, 0.4, INK),
++        box("ceiling", 0, h, z0 / 2, w, 0.3, depth + 8, INK),
++    ]
++
++
++def sphere(i, radius, behaviors):
++    return {"id": i, "name": "Target", "body": {"shape": "sphere", "headSize": radius, "radius": radius},
++            "color": RED, "behaviors": behaviors, "health": 1, "studioTargetContrast": True}
++
++
++def area(i, actor, x, y, z, sx, sy, alive):
++    return {"id": i, "name": "Targets", "kind": "area", "actorTemplateId": actor,
++            "position": {"x": x, "y": y, "z": z}, "size": {"x": sx, "y": sy, "z": 0}, "rotationY": 0,
++            "faceTarget": True, "groundSnap": False, "maxAlive": alive, "spawnDelay": [0, 0]}
++
++
++def drill(name, description, depth, actors, spawners, rules, sort):
++    c = code(name)
++    blocks = room(depth)
++    doc = {"schemaVersion": 2, "meta": {"id": "set-" + c, "name": name, "seed": int(c[:6], 16), "createdAt": 0},
++           "environment": {"skyColor": INK, "fogNear": 30, "fogFar": 90, "ambientIntensity": 1.6,
++                           "keyLightIntensity": 1.2, "lightingVersion": 2, "fogEnabled": False, "studioArenaSize": 24},
++           "blocks": blocks, "playerSpawn": {"position": {"x": 0, "y": 0, "z": 0}, "yaw": 0},
++           "spawners": spawners, "actors": actors, "rules": rules}
++    common = {"name": name, "description": description, "shareCode": c, "sceneKey": "set-" + c}
++    item = {**common, "mapId": None, "type": "basic", "sort": sort, "status": 1, "featured": False,
++            "playCount": 0, "createTime": STAMP, "updateTime": STAMP}
++    scene = {**common, "authorNickname": "Aim Master", "authorUid": "local", "blockCount": len(blocks),
++             "createTime": STAMP, "updateTime": STAMP, "schemaVersion": 2, "doc": doc}
++    return item, scene
++
++
++def main():
++    click = lambda: {"duration": 60, "scoring": "clicking", "weapon": "vandal", "playerMovable": False, "fireMode": "hold"}
++    again = [{"kind": "respawn", "delay": [0, 0], "mode": "reSpawner"}]
++    drills = [
++        drill("AM Crown Flick",
++              "Aim Master Original. Three red targets on the wall 10 m away; each one you hit comes back somewhere else. "
++              "60 s of flicks: speed and accuracy both count.",
++              10, [sphere("t", 0.3, again)], [area("s", "t", 0, 3.2, -10, 9, 4, 3)], click(), 1),
++        drill("AM Micro Crown",
++              "Aim Master Original. One tiny target at a time, 12 m away. Slow down and land the first shot: "
++              "precision over speed.",
++              12, [sphere("t", 0.12, again)], [area("s", "t", 0, 2.8, -12, 6, 3, 1)], click(), 2),
++        drill("AM Crown Switch",
++              "Aim Master Original. Five targets spread wide across the wall. Clear them fast and switch "
++              "between far-apart targets without overshooting.",
++              10, [sphere("t", 0.28, again)], [area("s", "t", 0, 3.2, -10, 18, 5, 5)], click(), 3),
++        drill("AM Orbit Track",
++              "Aim Master Original. One target strafes left and right 9 m away, stops and turns. Hold left mouse with "
++              "the crosshair on it: score is the time you stay on target.",
++              10, [sphere("t", 0.35, [{"kind": "strafe", "speed": [4.5, 6.5], "counterStrafe": True, "dwell": [0, 0],
++                                         "travel": [6, 6], "stopGo": {"move": [0.8, 1.8], "stop": [0.25, 0.6]}}])],
++              [{**area("s", "t", 0, 1.6, -9, 0, 0, 1), "spawnDelay": [0.05, 0.05]}],
++              {"duration": 60, "scoring": "tracking", "weapon": "vandal", "playerMovable": False, "fireMode": "hold",
++               "targetsInvincible": True, "trackingZones": True, "trackNoFire": True, "trackMs": True}, 4),
++    ]
++    out = os.path.join(os.path.dirname(__file__), "..", "scenarios")
++    for item, scene in drills:
++        slug = item["name"].lower().replace(" ", "-")
++        with open(os.path.join(out, slug + ".json"), "w", encoding="utf-8") as f:
++            json.dump({"item": item, "scene": scene}, f, indent=2, ensure_ascii=False)
++            f.write("\n")
++        print(slug, item["shareCode"])
++
++
++if __name__ == "__main__":
++    main()
