@@ -9,6 +9,14 @@ const EYE = new T.Vector3(0, 1.6, 8), ZONE = { x: 0, y: 1.7, z: -2 };
 const DEG = 0.07; // degrees of turn per mouse count at sensitivity 1, as in VALORANT
 const HFOV = 103;
 
+if (!$('pause')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'pause'; b.append(document.createElement('i')); $('hud').append(b); }
+const busy = document.createElement('div'); // covers the page from the press on a difficulty until the song is there
+busy.id = 'busy'; busy.hidden = true; busy.setAttribute('role', 'status');
+busy.style.cssText = 'position:fixed;inset:0;z-index:9;place-content:center;justify-items:center;gap:14px;background:#0a0815ee;color:#fff;font-size:22px;font-weight:600;text-align:center';
+busy.innerHTML = '<span></span><div style="width:min(280px,70vw);height:8px;background:#ffffff22"><i style="display:block;height:100%;background:#ffb52e;transform-origin:left;transform:scaleX(0)"></i></div>';
+document.body.append(busy);
+function wait(on) { busy.hidden = !on; busy.style.display = on ? 'grid' : 'none'; if (on) busy.firstChild.textContent = t('loading'); }
+
 // ---------- words ----------
 const WORDS = {
   en: {
@@ -21,7 +29,7 @@ const WORDS = {
     fine: 'AIM BEAT by Aim Master. Song: I Decide, made with Suno. A free fan-made aim trainer, not affiliated with or endorsed by Riot Games.',
     easy: ['Easy', 'Slow, big targets'], hard: ['Hard', 'Faster, more targets'], hell: ['Hell', 'Very fast, small targets'], nightmare: ['Nightmare', 'Bursts, tiny targets, fast sprays'],
     bestScore: 'Best', loading: 'Loading the song…', failed: 'The song could not be loaded. Check your connection and pick a difficulty again.',
-    leadT: 'Tap the white targets in time with the song. Free, and it runs right here in your browser.', goldT: 'Gold ring: tap the target when the ring touches it', cyanT: 'Cyan ring: press, hold and follow the target with your finger', pause: 'Pause', noLock: 'The browser did not capture the mouse. Click Resume to try again.', noGpu: 'This browser cannot show 3D graphics. Try Chrome or Edge with hardware acceleration on.',
+    leadT: 'Tap the white targets in time with the song. Free, and it runs right here in your browser.', goldT: 'Gold ring: tap the target when the ring touches it', cyanT: 'Cyan ring: press, hold and follow the target with your finger', pause: 'Pause', silent: 'The sound is not on yet. Tap Resume to start.', noLock: 'The browser did not capture the mouse. Click Resume to try again.', noGpu: 'This browser cannot show 3D graphics. Try Chrome or Edge with hardware acceleration on.',
     Perfect: 'Perfect', Great: 'Great', Good: 'Good', Early: 'Early', Late: 'Late', Miss: 'Miss', Spray: 'Spray', maxCombo: 'Max combo', lang: '中文',
   },
   zh: {
@@ -34,7 +42,7 @@ const WORDS = {
     fine: 'AIM BEAT，由 Aim Master 制作。歌曲：I Decide，用 Suno 制作。免费的玩家自制练枪软件，与 Riot Games 无关，也未获其认可。',
     easy: ['简单', '慢，球大'], hard: ['困难', '更快，球更多'], hell: ['地狱', '非常快，球小'], nightmare: ['噩梦', '连点，球最小，扫射最快'],
     bestScore: '最高分', loading: '正在加载歌曲…', failed: '歌曲加载失败。请检查网络，再选一次难度。',
-    leadT: '跟着歌曲的节拍，点掉白色的球。免费，打开网页就能玩。', goldT: '金环：环贴到球时点一下', cyanT: '青环：手指按住，跟着球划', pause: '暂停', noLock: '浏览器没有锁定鼠标。点“继续”再试一次。', noGpu: '这个浏览器无法显示 3D 画面。请用 Chrome 或 Edge，并打开硬件加速。',
+    leadT: '跟着歌曲的节拍，点掉白色的球。免费，打开网页就能玩。', goldT: '金环：环贴到球时点一下', cyanT: '青环：手指按住，跟着球划', pause: '暂停', silent: '声音还没打开。点“继续”开始。', noLock: '浏览器没有锁定鼠标。点“继续”再试一次。', noGpu: '这个浏览器无法显示 3D 画面。请用 Chrome 或 Edge，并打开硬件加速。',
     Perfect: '完美', Great: '很好', Good: '良好', Early: '早了', Late: '晚了', Miss: '漏掉', Spray: '扫射', maxCombo: '最高连击', lang: 'English',
   },
 };
@@ -151,18 +159,45 @@ addEventListener('resize', turned);
 let ctx = null, songBuffer = null, songSource = null, songGain = null, gunGain = null, noise = null, charts = null, loading = null;
 let startAt = 0, clock = 0, clockAt = 0;
 const volumes = () => { if (songGain) songGain.gain.value = settings.music / 100; if (gunGain) gunGain.gain.value = settings.gun / 100 * 0.5; };
+// The files start to download with the page, so a press on a difficulty finds them there.
+const got = {};
+function fetched(u) {
+  return got[u] ||= (async () => {
+    const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`);
+    const size = Number(r.headers.get('content-length')) || 2.4e6, parts = []; let have = 0;
+    if (!r.body?.getReader) return r.arrayBuffer();
+    for (const reader = r.body.getReader(); ;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); have += value.length;
+      if (u.startsWith('i-decide')) busy.querySelector('i').style.transform = `scaleX(${Math.min(1, have / size)})`;
+    }
+    return new Blob(parts).arrayBuffer();
+  })().catch((e) => { delete got[u]; throw e; });
+}
+const SONGS = ['i-decide.ogg', 'i-decide.mp3']; // iPhones and older Safari cannot read Ogg
+if (!new Audio().canPlayType('audio/ogg; codecs="vorbis"')) SONGS.reverse();
+const CHARTS = 'charts.json?v=3';
+fetched(CHARTS).catch(() => {}); fetched(SONGS[0]).catch(() => {});
 function load() {
   return loading ||= (async () => {
-    const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
-    charts = await (await get('charts.json')).json();
-    const decode = async (u) => ctx.decodeAudioData(await (await get(u)).arrayBuffer());
-    songBuffer = await decode('i-decide.ogg').catch(() => decode('i-decide.flac')); // older Safari cannot read Ogg
+    charts = JSON.parse(new TextDecoder().decode(await fetched(CHARTS)));
+    const decode = async (u) => { const d = (await fetched(u)).slice(0); return new Promise((ok, no) => { ctx.decodeAudioData(d, ok, no)?.catch?.(no); }); };
+    songBuffer = await decode(SONGS[0]).catch(() => decode(SONGS[1]));
+    songLag = lagOf(songBuffer);
   })().catch((e) => { loading = null; throw e; });
+}
+// MP3 decoders put up to a tenth of a second of silence in front. Its length is found by matching a loud passage.
+let songLag = 0;
+function lagOf(buffer) {
+  const { at, env } = charts.mark, d = buffer.getChannelData(0), step = buffer.sampleRate / 1000, level = (ms) => { let v = 0; const a = Math.floor(ms * step), b = Math.floor((ms + 1) * step); for (let i = a; i < b; i++) v += d[i] * d[i]; return Math.sqrt(v / (b - a)); };
+  const e = Array.from({ length: env.length + 140 }, (_, i) => level(at - 20 + i)); let best = 0, top = -1;
+  for (let k = 0; k <= 140; k++) { let ab = 0, bb = 0; for (let i = 0; i < env.length; i++) { ab += env[i] * e[i + k]; bb += e[i + k] * e[i + k]; } const c = ab / Math.sqrt(bb || 1); if (c > top) { top = c; best = k; } }
+  return Math.max(0, (best - 20) / 1000);
 }
 function audio() {
   if (ctx) return;
   try { navigator.audioSession.type = 'playback'; } catch {} // iPhone: play with the silent switch on
-  ctx = new AudioContext({ latencyHint: 'interactive' });
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   songGain = ctx.createGain(); gunGain = ctx.createGain(); songGain.connect(ctx.destination); gunGain.connect(ctx.destination); volumes();
   noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -192,21 +227,27 @@ async function begin(id) {
   if (state === 'loading') return;
   if (!renderer) return void ($('notice').textContent = t('noGpu'));
   audio(); ctx.resume();
+  state = 'loading'; level = id; $('notice').textContent = ''; wait(true);
   const lock = grab(); // needs the click, so it cannot wait for the song
-  if (!songBuffer) {
-    state = 'loading'; $('notice').textContent = t('loading');
-    try { await load(); } catch (e) { console.error(e); state = 'menu'; document.exitPointerLock?.(); $('notice').textContent = t('failed'); return; }
-  }
-  $('notice').textContent = '';
-  level = id; await lock; start();
+  try {
+    if (!songBuffer) await load();
+    await lock;
+    if (!touch && document.pointerLockElement !== $('view')) touch = true; // no mouse capture here: aim with the pointer itself
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))]);
+  } catch (e) { console.error(e); state = 'menu'; document.exitPointerLock?.(); $('notice').textContent = t('failed'); $('notice').scrollIntoView({ block: 'center' }); return; } finally { wait(false); }
+  start();
+  if (ctx.state !== 'running') { pause(); $('pausedNote').textContent = t('silent'); }
 }
 async function grab() {
   if (touch) return;
   const view = $('view');
+  if (!view.requestPointerLock) return;
+  let silent = false; // no answer at all: asking again does not help
+  const ask = (o) => new Promise((ok, no) => { const timer = setTimeout(() => ok(silent = true), 1000); Promise.resolve(view.requestPointerLock(o)).then(ok, no).finally(() => clearTimeout(timer)); });
   // raw mouse movement where the browser has it, so the sensitivity matches the game's
-  for (let i = 0; i < 4 && document.pointerLockElement !== view; i++) { // browsers refuse for about a second after Esc
+  for (let i = 0; i < 4 && document.pointerLockElement !== view && !silent; i++) { // browsers refuse for about a second after Esc
     if (i) await new Promise((r) => setTimeout(r, 500));
-    try { await view.requestPointerLock({ unadjustedMovement: true }); } catch (e) { if (e?.name === 'NotSupportedError') try { await view.requestPointerLock(); } catch {} }
+    try { await ask({ unadjustedMovement: true }); } catch (e) { if (e?.name === 'NotSupportedError') try { await ask(); } catch {} }
   }
 }
 function start() {
@@ -219,7 +260,7 @@ function start() {
   tally = null; last = { score: 0, combo: 0, best: 0 }; yaw = pitch = 0; firing = false; frameTick = -1;
   ring ||= createBeatRing(said); rest(idle.ring); nextShot = -99;
   songSource = ctx.createBufferSource(); songSource.buffer = songBuffer; songSource.connect(songGain);
-  startAt = ctx.currentTime + LEAD_IN + 0.05; songSource.start(startAt);
+  startAt = ctx.currentTime + LEAD_IN + 0.05; songSource.start(startAt, songLag);
   clock = -LEAD_IN; clockAt = performance.now() / 1000;
   $('song').textContent = charts.title; $('level').textContent = t(level)[0]; $('level').style.color = LEVELS.find((l) => l[0] === level)[1];
   paint(''); play();
@@ -234,8 +275,8 @@ function quit() { box = null; ZONE.y = 1.7; resize(); songSource?.stop(); songSo
 function rest(r) { if (!r) return; globalThis.__aimBeatNow = {}; r(scene, { tick: 0, actors: [] }, camera); } // without charts it hides its rings and stage
 function clear() { targets = []; for (const b of balls) b.visible = false; rest(ring); }
 $('pause').onclick = () => pause();
-$('resume').onclick = async () => { await grab(); play(); };
-$('restart').onclick = $('again').onclick = async () => { await grab(); await ctx.resume(); start(); };
+$('resume').onclick = async () => { ctx.resume(); await grab(); play(); };
+$('restart').onclick = $('again').onclick = async () => { ctx.resume(); await grab(); await ctx.resume(); start(); };
 $('quit').onclick = $('other').onclick = quit;
 
 function said(m) { last = m; tally = m.tally; paint(m.judge); }
