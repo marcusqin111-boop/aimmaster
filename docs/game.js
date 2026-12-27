@@ -21,7 +21,7 @@ const WORDS = {
     fine: 'AIM BEAT by Aim Master. Song: I Decide, made with Suno. A free fan-made aim trainer, not affiliated with or endorsed by Riot Games.',
     easy: ['Easy', 'Slow, big targets'], hard: ['Hard', 'Faster, more targets'], hell: ['Hell', 'Very fast, small targets'], nightmare: ['Nightmare', 'Bursts, tiny targets, fast sprays'],
     bestScore: 'Best', loading: 'Loading the song…', failed: 'The song could not be loaded. Check your connection and pick a difficulty again.',
-    mouse: 'You need a computer with a mouse to play.', noLock: 'The browser did not capture the mouse. Click Resume to try again.', noGpu: 'This browser cannot show 3D graphics. Try Chrome or Edge with hardware acceleration on.',
+    leadT: 'Tap the white targets in time with the song. Free, and it runs right here in your browser.', goldT: 'Gold ring: tap the target when the ring touches it', cyanT: 'Cyan ring: press, hold and follow the target with your finger', pause: 'Pause', noLock: 'The browser did not capture the mouse. Click Resume to try again.', noGpu: 'This browser cannot show 3D graphics. Try Chrome or Edge with hardware acceleration on.',
     Perfect: 'Perfect', Great: 'Great', Good: 'Good', Early: 'Early', Late: 'Late', Miss: 'Miss', Spray: 'Spray', maxCombo: 'Max combo', lang: '中文',
   },
   zh: {
@@ -34,7 +34,7 @@ const WORDS = {
     fine: 'AIM BEAT，由 Aim Master 制作。歌曲：I Decide，用 Suno 制作。免费的玩家自制练枪软件，与 Riot Games 无关，也未获其认可。',
     easy: ['简单', '慢，球大'], hard: ['困难', '更快，球更多'], hell: ['地狱', '非常快，球小'], nightmare: ['噩梦', '连点，球最小，扫射最快'],
     bestScore: '最高分', loading: '正在加载歌曲…', failed: '歌曲加载失败。请检查网络，再选一次难度。',
-    mouse: '需要用电脑和鼠标来玩。', noLock: '浏览器没有锁定鼠标。点“继续”再试一次。', noGpu: '这个浏览器无法显示 3D 画面。请用 Chrome 或 Edge，并打开硬件加速。',
+    leadT: '跟着歌曲的节拍，点掉白色的球。免费，打开网页就能玩。', goldT: '金环：环贴到球时点一下', cyanT: '青环：手指按住，跟着球划', pause: '暂停', noLock: '浏览器没有锁定鼠标。点“继续”再试一次。', noGpu: '这个浏览器无法显示 3D 画面。请用 Chrome 或 Edge，并打开硬件加速。',
     Perfect: '完美', Great: '很好', Good: '良好', Early: '早了', Late: '晚了', Miss: '漏掉', Spray: '扫射', maxCombo: '最高连击', lang: 'English',
   },
 };
@@ -42,19 +42,24 @@ const LEVELS = [['easy', '#4fd18b'], ['hard', '#ffb84d'], ['hell', '#ff6470'], [
 const TONE = { Perfect: '#ffd166', Great: '#5ee6ff', Spray: '#27d3ff', Good: '#d5dbe4', Early: '#d5dbe4', Late: '#d5dbe4', Miss: '#ff6470' };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('aimbeat-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('aimbeat-' + k, JSON.stringify(v)); } catch {} } };
 let lang = store.get('lang', 'en');
-const t = (k) => (WORDS[lang] || WORDS.en)[k];
+// Touch play: tap and drag straight on the targets. Mouse play: aim and click, as in the app.
+const coarse = matchMedia('(pointer: coarse)');
+let touch = coarse.matches;
+const useTouch = (e) => { touch = e?.pointerType ? e.pointerType !== 'mouse' : coarse.matches; };
+const t = (k) => { const w = WORDS[lang] || WORDS.en; return (touch && w[k + 'T']) || w[k]; };
 
 function words() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
-  $('lang').textContent = t('lang');
+  $('lang').textContent = t('lang'); $('pause').setAttribute('aria-label', t('pause'));
+  document.body.classList.toggle('touch', touch);
   const best = store.get('best', {});
   $('levels').replaceChildren(...LEVELS.map(([id, color]) => {
     const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), r = document.createElement('span');
     b.type = 'button'; b.dataset.level = id; b.style.setProperty('--c', color);
     [n.textContent, s.textContent] = t(id);
     r.textContent = best[id] ? `${t('bestScore')} ${best[id].toLocaleString('en-US')}` : '\u00a0';
-    b.append(n, s, r); b.onclick = () => begin(id);
+    b.append(n, s, r); b.onclick = (e) => { useTouch(e); begin(id); };
     return b;
   }));
 }
@@ -107,14 +112,40 @@ const rifle = new T.Group(), flash = new T.Group();
   flash.position.set(0, 0.008, -0.8); flash.visible = false; rifle.add(flash);
   rifle.position.set(0.27, -0.25, -0.62); rifle.rotation.set(0.03, 0.09, 0); rifle.scale.setScalar(0.85); camera.add(rifle);
 }
+const flat = { scale: 1, x: 0, y: 0 }; // touch play: pixels per metre at the targets, and the camera's place
 function resize() {
   if (!renderer) return;
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  // 103 degrees across at 16:9, the same height of view on other screens
-  camera.fov = 2 * Math.atan(Math.tan(HFOV / 2 * Math.PI / 180) / (16 / 9)) * 180 / Math.PI; camera.updateProjectionMatrix();
+  const W = innerWidth, H = innerHeight;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  if (touch && box) { // straight on, with every target between the score and the edges of the screen
+    const top = box.tall ? 128 : 56, foot = 24, side = box.tall ? 6 : 44;
+    flat.scale = Math.min((W - side * 2) / (box.x * 2), (H - top - foot) / (box.y * 2));
+    flat.y = ZONE.y + (top - foot) / 2 / flat.scale; camera.position.set(0, flat.y, EYE.z);
+    camera.fov = 2 * Math.atan(H / 2 / flat.scale / (EYE.z - ZONE.z)) * 180 / Math.PI;
+  } else { // 103 degrees across at 16:9, the same height of view on other screens
+    camera.position.copy(EYE); camera.fov = 2 * Math.atan(Math.tan(HFOV / 2 * Math.PI / 180) / (16 / 9)) * 180 / Math.PI;
+  }
+  camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+let box = null; // touch play: half the size of the area the targets use
+// The chart as it is played. On a phone the targets are larger, and held upright the field stands on its end.
+function layout() {
+  const c = charts.levels[level]; ZONE.y = 1.7; box = null;
+  if (!touch) return c;
+  const tall = innerHeight > innerWidth, turn = tall ? ([x, y]) => [y * 1.4, x * 0.85] : ([x, y]) => [x, y], big = 1.3;
+  if (tall) ZONE.y = 4.6; // clear of the floor
+  box = tall ? { tall, x: 1.95, y: 3.1 } : { tall, x: 3.55, y: 1.5 };
+  return { tap: { ...c.tap, r: c.tap.r * big, pos: c.tap.pos.map(turn) }, spray: { ...c.spray, r: c.spray.r * big, paths: c.spray.paths.map((p) => p.map(turn)) } };
+}
+function turned() { // the phone was turned over: stop, and lay the field out again
+  if (touch && box && (state === 'playing' || state === 'paused') && (innerHeight > innerWidth) !== box.tall) {
+    pause(); chart = layout();
+    for (const g of targets) { if (g.path) { g.path = chart.spray.paths[g.id - 1]; g.r = chart.spray.r; } else { g.at = chart.tap.pos[g.id - 1]; g.r = chart.tap.r; } }
+  }
+  resize();
+}
+addEventListener('resize', turned);
 
 // ---------- sound ----------
 let ctx = null, songBuffer = null, songSource = null, songGain = null, gunGain = null, noise = null, charts = null, loading = null;
@@ -130,6 +161,7 @@ function load() {
 }
 function audio() {
   if (ctx) return;
+  try { navigator.audioSession.type = 'playback'; } catch {} // iPhone: play with the silent switch on
   ctx = new AudioContext({ latencyHint: 'interactive' });
   songGain = ctx.createGain(); gunGain = ctx.createGain(); songGain.connect(ctx.destination); gunGain.connect(ctx.destination); volumes();
   noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
@@ -152,13 +184,13 @@ function songTime() {
 
 // ---------- round ----------
 let state = 'menu', level = 'easy', ring = null, chart = null, targets = [], tally = null, last = null;
+const fingers = new Map(); // touches on the screen, in pixels
 let yaw = 0, pitch = 0, firing = false, nextShot = 0, shotAt = -9, frameTick = -1, lost = 0;
 const ray = new T.Vector3(), to = new T.Vector3();
 
 async function begin(id) {
   if (state === 'loading') return;
   if (!renderer) return void ($('notice').textContent = t('noGpu'));
-  if (!matchMedia('(any-pointer: fine)').matches) return void ($('notice').textContent = t('mouse'));
   audio(); ctx.resume();
   const lock = grab(); // needs the click, so it cannot wait for the song
   if (!songBuffer) {
@@ -169,6 +201,7 @@ async function begin(id) {
   level = id; await lock; start();
 }
 async function grab() {
+  if (touch) return;
   const view = $('view');
   // raw mouse movement where the browser has it, so the sensitivity matches the game's
   for (let i = 0; i < 4 && document.pointerLockElement !== view; i++) { // browsers refuse for about a second after Esc
@@ -177,7 +210,7 @@ async function grab() {
   }
 }
 function start() {
-  songSource?.stop(); chart = charts.levels[level];
+  songSource?.stop(); chart = layout(); fingers.clear(); resize(); words(); scrollTo(0, 0);
   targets = [
     ...chart.tap.times.map((born, i) => ({ id: i + 1, spawnerId: 'tap', born, hit: chart.tap.hits[i], end: born + chart.tap.life, r: chart.tap.r, at: chart.tap.pos[i] })),
     ...chart.spray.times.map((born, i) => ({ id: i + 1, spawnerId: 'spray', born, hit: chart.spray.hits[i], end: chart.spray.ends[i], r: chart.spray.r, path: chart.spray.paths[i], health: 1e6 })),
@@ -192,14 +225,15 @@ function start() {
   paint(''); play();
 }
 function play() {
-  if (document.pointerLockElement !== $('view')) { state = 'paused'; ctx.suspend(); $('hud').hidden = true; show('paused'); $('pausedNote').textContent = t('noLock'); return; }
-  state = 'playing'; $('menu').hidden = true; $('hud').hidden = false; ctx.resume(); clockAt = performance.now() / 1000;
+  if (!touch && document.pointerLockElement !== $('view')) { state = 'paused'; ctx.suspend(); $('hud').hidden = true; show('paused'); $('pausedNote').textContent = t('noLock'); return; }
+  state = 'playing'; fingers.clear(); document.body.classList.add('playing'); $('menu').hidden = true; $('hud').hidden = false; ctx.resume(); clockAt = performance.now() / 1000;
 }
-function show(id) { for (const s of ['home', 'paused', 'result']) $(s).hidden = s !== id; $('menu').hidden = false; $(id).querySelector('.go')?.focus({ preventScroll: true }); }
+function show(id) { for (const s of ['home', 'paused', 'result']) $(s).hidden = s !== id; $('menu').hidden = false; document.body.classList.remove('playing'); $(id).querySelector('.go')?.focus({ preventScroll: true }); }
 function pause() { if (state !== 'playing') return; state = 'paused'; firing = false; ctx.suspend(); $('hud').hidden = true; show('paused'); $('pausedNote').textContent = t('pausedNote'); }
-function quit() { songSource?.stop(); songSource = null; state = 'menu'; ctx.resume(); clear(); words(); show('home'); }
+function quit() { box = null; ZONE.y = 1.7; resize(); songSource?.stop(); songSource = null; state = 'menu'; ctx.resume(); clear(); words(); show('home'); }
 function rest(r) { if (!r) return; globalThis.__aimBeatNow = {}; r(scene, { tick: 0, actors: [] }, camera); } // without charts it hides its rings and stage
 function clear() { targets = []; for (const b of balls) b.visible = false; rest(ring); }
+$('pause').onclick = () => pause();
 $('resume').onclick = async () => { await grab(); play(); };
 $('restart').onclick = $('again').onclick = async () => { await grab(); await ctx.resume(); start(); };
 $('quit').onclick = $('other').onclick = quit;
@@ -227,14 +261,37 @@ function showResult(record) {
 }
 
 // ---------- input ----------
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== $('view')) pause(); });
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== $('view') && !touch) pause(); });
 document.addEventListener('mousemove', (e) => {
-  if (state !== 'playing') return;
+  if (state !== 'playing' || touch) return;
   const k = DEG * settings.sens * Math.PI / 180;
   yaw -= e.movementX * k; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * k));
 });
-document.addEventListener('mousedown', (e) => { if (e.button === 0 && state === 'playing') { const n = songTime(); firing = true; if (n >= nextShot || n < nextShot - 1) shoot(n); } });
+document.addEventListener('mousedown', (e) => { if (e.button === 0 && state === 'playing' && !touch) { const n = songTime(); firing = true; if (n >= nextShot || n < nextShot - 1) shoot(n); } });
 document.addEventListener('mouseup', (e) => { if (e.button === 0) firing = false; });
+// fingers: a tap shoots the target under it, a held finger sprays the target it follows
+const at = (e) => ({ x: e.clientX, y: e.clientY });
+$('view').addEventListener('pointerdown', (e) => {
+  if (state !== 'playing' || !touch) return;
+  e.preventDefault(); fingers.set(e.pointerId, at(e));
+  const now = songTime() - Math.min(0.05, Math.max(0, (performance.now() - e.timeStamp) / 1000)); // when the finger landed
+  const g = under(fingers.get(e.pointerId), now, () => true);
+  nextShot = now + 1 / RATE; bang(); if (g) hurt(g, now);
+});
+document.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, at(e)); });
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, (e) => fingers.delete(e.pointerId));
+for (const k of ['touchstart', 'touchmove', 'contextmenu']) $('view').addEventListener(k, (e) => { if (touch && state === 'playing') e.preventDefault(); }, { passive: false });
+function under(f, now, want) { // the target under a finger, the next on the beat first; a fingertip is wide, so near is enough
+  let hit = null;
+  for (const g of targets) {
+    if (g.born > now) break;
+    if (!g.alive || !want(g)) continue;
+    move(g, now);
+    const far = Math.hypot(innerWidth / 2 + g.position.x * flat.scale - f.x, innerHeight / 2 - (g.position.y - flat.y) * flat.scale - f.y);
+    if (far <= Math.max(g.r * flat.scale * 1.35, 42) && (!hit || g.hit < hit.hit)) hit = g;
+  }
+  return hit;
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 function move(g, now) { // where a target is at a time
@@ -257,8 +314,9 @@ function shoot(now) {
     if (to.lengthSq() - along * along <= g.r * g.r && along < near) { near = along; hit = g; }
   }
   if (!hit) return;
-  if (hit.path) hit.health -= 40; else { hit.alive = false; hit.gone = true; hit.killedTick = Math.round(now / TICK); }
+  hurt(hit, now);
 }
+function hurt(g, now) { if (g.path) g.health -= 40; else { g.alive = false; g.gone = true; g.killedTick = Math.round(now / TICK); } }
 
 // ---------- frame ----------
 const actors = [], idle = { tap: null };
@@ -275,6 +333,10 @@ function frame() {
       if (g.alive) move(g, now);
     }
     if (firing) for (let i = 0; i < 4 && now >= nextShot; i++) shoot(nextShot > now - 0.2 ? nextShot : now);
+    if (fingers.size && now >= nextShot) for (const f of fingers.values()) {
+      const g = under(f, now, (q) => q.path);
+      if (g) { nextShot = Math.max(nextShot, now - 0.05) + 1 / RATE; bang(); hurt(g, now); break; }
+    }
     let used = 0; actors.length = 0;
     const tick = Math.max(0, Math.floor(now / TICK));
     for (const g of targets) {
@@ -301,9 +363,10 @@ function frame() {
   }
   const since = wall - shotAt, kick = since < 0.12 ? 1 - since / 0.12 : 0;
   rifle.position.z = -0.62 + kick * 0.035; rifle.rotation.x = 0.03 + kick * 0.035; flash.visible = since < 0.035; flash.rotation.z = shotAt * 50 % 3;
+  rifle.visible = !(touch && box);
   renderer.render(scene, camera);
 }
 const stamp = (v) => { v = Math.max(0, Math.min(charts.duration, v)); return `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`; };
-words();
+resize(); words();
 requestAnimationFrame(frame);
 if (!renderer) $('notice').textContent = t('noGpu');

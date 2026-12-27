@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AIM BEAT by Aim Master: shoot on the beat</title>
-<meta name="description" content="A free rhythm aim game for the browser. Tap targets on the beat, hold fire to follow the moving ones. Four difficulties.">
+<meta name="description" content="A free rhythm aim game for the browser. Hit the targets on the beat and follow the moving ones. Four difficulties. Plays on computers and phones.">
 <meta property="og:title" content="AIM BEAT by Aim Master">
 <meta property="og:description" content="Free rhythm aim game. Shoot on the beat, right in your browser.">
 <link rel="icon" href="aim-master-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view" aria-label="Game view"></canvas>
@@ -22,6 +22,7 @@
   <div id="cross" aria-hidden="true"></div>
   <div class="mid" aria-live="off"><div id="word"></div><div id="combo"></div><div id="comboLabel" data-t="combo"></div></div>
   <div id="count" aria-hidden="true"></div>
+  <button type="button" id="pause"><i></i></button>
 </div>
 
 <main id="menu">
@@ -39,7 +40,7 @@
     <h2><span data-t="pick"></span> <small>I Decide, 2:26</small></h2>
     <div class="levels" id="levels"></div>
     <div class="settings">
-      <label><span data-t="sens"></span><input id="sens" type="number" min="0.01" max="10" step="0.01" inputmode="decimal"></label>
+      <label class="mouse"><span data-t="sens"></span><input id="sens" type="number" min="0.01" max="10" step="0.01" inputmode="decimal"></label>
       <label><span data-t="music"></span><input id="music" type="range" min="0" max="100"></label>
       <label><span data-t="gun"></span><input id="gun" type="range" min="0" max="100"></label>
     </div>
@@ -61,6 +62,6 @@
     <p class="fine" data-t="fine"></p>
   </footer>
 </main>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=2"></script>
 </body>
 </html>

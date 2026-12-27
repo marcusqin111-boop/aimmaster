@@ -12,7 +12,7 @@ Have an idea for a better way to play, or a suggestion? [Get in touch with us on
 
 ## Play in your browser
 
-[**Play AIM BEAT**](https://marcusqin111-boop.github.io/aimmaster/): shoot the targets in time with the song. Free, with nothing to install. You need a mouse and a desktop browser such as Chrome or Edge.
+[**Play AIM BEAT**](https://marcusqin111-boop.github.io/aimmaster/): shoot the targets in time with the song. Free, with nothing to install. Works on computers (aim with the mouse) and on phones (tap and drag on the targets).
 
 ## Download
 
