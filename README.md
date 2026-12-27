@@ -10,6 +10,10 @@ Aim Master is a free, non-profit project made for the VALORANT community. Its on
 
 Have an idea for a better way to play, or a suggestion? [Get in touch with us on Discord](https://discord.gg/9y4JvAytqr).
 
+## Play in your browser
+
+[**Play AIM BEAT**](https://marcusqin111-boop.github.io/aimmaster/): shoot the targets in time with the song. Free, with nothing to install. You need a mouse and a desktop browser such as Chrome or Edge.
+
 ## Download
 
 Download [**Aim-Master-Setup.exe**](https://github.com/marcusqin111-boop/aimmaster/releases/latest/download/Aim-Master-Setup.exe) (1.7 GB) and double-click it to install. Requires 64-bit Windows 10 or 11.
